@@ -5,6 +5,7 @@ import {
   ChevronRight,
   FileText,
   FolderUp,
+  GraduationCap,
   Menu,
   MessageSquarePlus,
   Send,
@@ -18,6 +19,7 @@ import { useDropzone, type DropEvent } from 'react-dropzone';
 import ReactMarkdown from 'react-markdown';
 import DocumentTree from './components/DocumentTree';
 import PasswordGate from './components/PasswordGate';
+import QuizModal from './components/QuizModal';
 import SetupDiagnostics from './components/SetupDiagnostics';
 import SettingsModal, { loadSettings } from './components/SettingsModal';
 import type {
@@ -139,6 +141,8 @@ export default function Home() {
   const [isResizing, setIsResizing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  // The documents the open quiz covers, fixed when it opens; null when it's closed.
+  const [quiz, setQuiz] = useState<{ ids: string[] | undefined; scope: string } | null>(null);
   const [diagnostics, setDiagnostics] = useState<DiagnosticsResult | null>(null);
   const [settings, setSettings] = useState<ChatSettings>(DEFAULT_SETTINGS);
   const [expandedSources, setExpandedSources] = useState<Set<number>>(new Set());
@@ -668,6 +672,11 @@ export default function Home() {
 
   const searchScope = scopeLabel(selectedDocIds, documents.map((d) => d.id), documentsLoaded);
 
+  const openQuiz = () => {
+    const ids = retrievalScope(selectedDocIds, documents.map((d) => d.id), documentsLoaded);
+    if (ids !== null) setQuiz({ ids, scope: searchScope });
+  };
+
   const handleNewChat = () => {
     if (messages.length > 0 && !confirm('Start a new chat? Current conversation will be cleared.')) {
       return;
@@ -726,7 +735,7 @@ export default function Home() {
     <PasswordGate>
       <div className="flex flex-col h-screen">
         {diagnostics && !diagnostics.ok && <SetupDiagnostics result={diagnostics} />}
-        <div className="flex flex-1 min-h-0 bg-slate-50">
+        <div className="flex flex-1 min-h-0 bg-white">
         {/* Error Banner */}
         {error && (
           <div className="fixed top-0 left-0 right-0 z-50 bg-red-500 text-white px-4 py-2 text-center text-sm">
@@ -746,15 +755,24 @@ export default function Home() {
           onSave={setSettings}
         />
 
+        {quiz && (
+          <QuizModal
+            documentIds={quiz.ids}
+            scope={quiz.scope}
+            chatModel={settings.chat_model}
+            onClose={() => setQuiz(null)}
+          />
+        )}
+
         {/* Sidebar */}
         <aside
-          className="bg-white border-r border-slate-200 flex flex-col overflow-hidden flex-shrink-0 relative"
+          className="bg-slate-50 border-r border-slate-100 flex flex-col overflow-hidden flex-shrink-0 relative"
           style={{
             width: sidebarOpen ? `${sidebarWidth}px` : '0px',
             transition: isResizing ? 'none' : 'width 0.3s'
           }}
         >
-          <div className="p-4 border-b border-slate-200">
+          <div className="p-4">
             <div className="flex items-center justify-between mb-4">
               <h2 className="font-semibold text-slate-800">Documents</h2>
               <button
@@ -768,7 +786,7 @@ export default function Home() {
             {/* Upload Area */}
             <div
               {...getRootProps()}
-              className={`border-2 border-dashed rounded-lg p-4 text-center cursor-pointer transition-colors
+              className={`border border-dashed rounded-xl p-5 bg-white text-center cursor-pointer transition-colors
                 ${isDragActive ? 'border-columbia-500 bg-columbia-50' : 'border-slate-300 hover:border-columbia-400 hover:bg-slate-50'}
                 ${uploadsOff ? 'opacity-50 cursor-not-allowed' : ''}`}
             >
@@ -855,7 +873,7 @@ export default function Home() {
         {/* Main Chat Area */}
         <main className="flex-1 flex flex-col min-w-0">
           {/* Header */}
-          <header className="bg-white border-b border-slate-200 px-4 sm:px-6 py-4 flex items-center gap-4">
+          <header className="border-b border-slate-100 px-4 sm:px-6 py-3 flex items-center gap-3">
             <button
               onClick={() => setSidebarOpen(!sidebarOpen)}
               className="p-2 hover:bg-slate-100 rounded-lg transition-colors"
@@ -864,7 +882,7 @@ export default function Home() {
               <Menu className="w-5 h-5 text-slate-600" />
             </button>
             <div className="flex-1">
-              <h1 className="text-xl font-semibold text-slate-800">MBA Copilot</h1>
+              <h1 className="text-base font-semibold tracking-tight text-slate-900">MBA Copilot</h1>
               <div className="flex items-center gap-3">
                 <p className="text-sm text-slate-500 hidden sm:block">
                   Searching {searchScope}
@@ -900,6 +918,15 @@ export default function Home() {
               </div>
             </div>
             <button
+              onClick={openQuiz}
+              disabled={!documentsLoaded || documents.length === 0 || searchScope === 'no documents'}
+              className="flex items-center gap-2 rounded-full bg-columbia-600 px-4 py-2 text-sm font-medium text-white hover:bg-columbia-700 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+              title="Quiz me on the ticked documents"
+            >
+              <GraduationCap className="w-4 h-4" />
+              <span className="hidden sm:inline">Quiz me</span>
+            </button>
+            <button
               onClick={handleNewChat}
               className="p-2 hover:bg-slate-100 rounded-lg transition-colors"
               title="New Chat"
@@ -918,12 +945,12 @@ export default function Home() {
           {/* Messages */}
           <div className="flex-1 overflow-y-auto p-4 sm:p-6">
             {messages.length === 0 ? (
-              <div className="max-w-2xl mx-auto text-center py-8 sm:py-12">
-                <Sparkles className="w-12 h-12 mx-auto mb-4 text-columbia-500" />
-                <h2 className="text-2xl font-semibold text-slate-800 mb-2">
-                  Welcome to MBA Copilot
+              <div className="max-w-2xl mx-auto text-center py-12 sm:py-24">
+                <Sparkles className="w-6 h-6 mx-auto mb-5 text-columbia-600" />
+                <h2 className="text-3xl font-semibold tracking-tight text-slate-900 mb-3">
+                  What are you studying today?
                 </h2>
-                <p className="text-slate-600 mb-8">
+                <p className="text-slate-500 leading-relaxed mb-10">
                   Upload your course materials and ask questions. I&apos;ll help you understand
                   concepts, summarize readings, and prepare for discussions.
                 </p>
@@ -932,7 +959,7 @@ export default function Home() {
                     <button
                       key={i}
                       onClick={() => setInput(q)}
-                      className="p-3 text-left text-sm text-slate-600 bg-white border border-slate-200 rounded-lg hover:border-columbia-400 hover:bg-columbia-50 transition-colors"
+                      className="p-4 text-left text-sm text-slate-600 border border-slate-200 rounded-xl hover:border-slate-300 hover:bg-slate-50 transition-colors"
                     >
                       {q}
                     </button>
@@ -940,7 +967,7 @@ export default function Home() {
                 </div>
               </div>
             ) : (
-              <div className="max-w-3xl mx-auto space-y-6">
+              <div className="max-w-3xl mx-auto space-y-8">
                 {messages.map((msg, i) => (
                   <div
                     key={i}
@@ -949,13 +976,13 @@ export default function Home() {
                     <div
                       className={`max-w-[90%] sm:max-w-[85%] ${
                         msg.role === 'user'
-                          ? 'bg-columbia-600 text-white'
-                          : 'bg-white border border-slate-200'
-                      } rounded-2xl px-4 py-3 shadow-sm`}
+                          ? 'bg-slate-100 rounded-2xl px-4 py-3'
+                          : 'w-full leading-relaxed'
+                      }`}
                     >
                       <div
                         className={`markdown-content ${
-                          msg.role === 'user' ? 'text-white' : 'text-slate-700'
+                          msg.role === 'user' ? 'text-slate-900' : 'text-slate-700'
                         }`}
                       >
                         <ReactMarkdown>{msg.content}</ReactMarkdown>
@@ -985,7 +1012,7 @@ export default function Home() {
                               {msg.sources.map((source, j) => (
                                 <div
                                   key={j}
-                                  className="bg-gradient-to-r from-slate-50 to-slate-100 border border-slate-200 rounded-lg p-3 hover:shadow-sm transition-shadow"
+                                  className="border border-slate-200 rounded-xl p-3"
                                 >
                                   <div className="flex items-start justify-between mb-2">
                                     <div className="flex items-center gap-2 flex-1">
@@ -1014,7 +1041,7 @@ export default function Home() {
                 ))}
                 {isLoading && (
                   <div className="flex justify-start">
-                    <div className="bg-white border border-slate-200 rounded-2xl px-4 py-3 shadow-sm">
+                    <div className="py-2">
                       <div className="flex gap-1.5">
                         <div className="w-2 h-2 bg-slate-400 rounded-full loading-dot" />
                         <div className="w-2 h-2 bg-slate-400 rounded-full loading-dot" />
@@ -1029,7 +1056,7 @@ export default function Home() {
           </div>
 
           {/* Input */}
-          <div className="border-t border-slate-200 bg-white p-4">
+          <div className="px-4 pb-6 pt-2">
             <form onSubmit={handleSubmit} className="max-w-3xl mx-auto flex gap-3">
               <input
                 type="text"
@@ -1044,13 +1071,13 @@ export default function Home() {
                         ? 'No documents ticked: tick one in the sidebar to search it...'
                         : `Ask about ${searchScope}...`
                 }
-                className="flex-1 px-4 py-3 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-columbia-500 focus:border-transparent transition-shadow"
+                className="flex-1 px-5 py-3.5 border border-slate-200 rounded-full shadow-sm focus:outline-none focus:ring-2 focus:ring-columbia-300 focus:border-transparent transition-shadow"
                 disabled={isLoading}
               />
               <button
                 type="submit"
                 disabled={!input.trim() || isLoading || !documentsLoaded}
-                className="px-4 py-3 bg-columbia-600 text-white rounded-xl hover:bg-columbia-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                className="px-4 py-3 bg-columbia-600 text-white rounded-full hover:bg-columbia-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 title={documentsLoaded ? 'Send message' : 'Waiting for your documents to load'}
               >
                 <Send className="w-5 h-5" />

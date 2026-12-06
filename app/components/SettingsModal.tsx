@@ -45,7 +45,7 @@ export default function SettingsModal({ isOpen, onClose, settings, onSave }: Set
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       {/* Backdrop */}
       <div 
-        className="absolute inset-0 bg-black/50" 
+        className="absolute inset-0 bg-slate-900/20 backdrop-blur-sm" 
         onClick={onClose}
       />
       

@@ -38,3 +38,6 @@ npm-debug.log*
 
 # Claude Code worktrees
 .claude/worktrees/
+
+# What `npm run sync` has uploaded (local to this computer)
+.drive-sync.json

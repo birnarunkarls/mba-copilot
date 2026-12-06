@@ -23,7 +23,8 @@
     "keys": "node scripts/keys.mjs",
     "doctor": "node scripts/doctor.mjs",
     "clean": "node scripts/clean.mjs",
-    "nuke": "node scripts/clean.mjs --all"
+    "nuke": "node scripts/clean.mjs --all",
+    "sync": "node scripts/sync.mjs"
   },
   "dependencies": {
     "@vercel/blob": "^2.9.0",

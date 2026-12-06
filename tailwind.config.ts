@@ -7,18 +7,22 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ['var(--font-inter)', 'system-ui', 'sans-serif'],
+      },
       colors: {
+        // The one accent color: a muted indigo.
         columbia: {
-          50: '#f0f7ff',
-          100: '#e0efff',
-          200: '#b9dfff',
-          300: '#7cc4ff',
-          400: '#36a5ff',
-          500: '#0c87f2',
-          600: '#006fcf',
-          700: '#0058a7',
-          800: '#004a8a',
-          900: '#003d72',
+          50: '#f4f5fa',
+          100: '#e8eaf4',
+          200: '#d0d4e8',
+          300: '#abb2d4',
+          400: '#7f89bb',
+          500: '#5d689f',
+          600: '#465085',
+          700: '#39416c',
+          800: '#2f3657',
+          900: '#262c46',
         },
       },
     },

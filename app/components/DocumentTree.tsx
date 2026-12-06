@@ -582,7 +582,7 @@ export default function DocumentTree({
   // overflow-clip, unlike overflow-hidden, still rounds the corners without becoming the
   // header's scroll container, so the sticky header pins to the sidebar's scrolling.
   return (
-    <div className="border-2 border-slate-300 rounded-lg overflow-clip shadow-sm">
+    <div className="border border-slate-200 bg-white rounded-xl overflow-clip">
       {/* The header doubles as the "top level" drop target while dragging, and stays in
           view while the tree scrolls. It keeps one height either way, so nothing shifts
           under the cursor. */}
