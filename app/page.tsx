@@ -664,10 +664,10 @@ export default function Home() {
   };
 
   const suggestedQuestions = [
-    'What are the key concepts in my uploaded materials?',
-    'Summarize the main points from my documents',
-    'Help me understand the frameworks discussed',
-    'What are the practical applications mentioned?',
+    'Summarize the case: the core problem, the options and what you would weigh',
+    'Explain the most important framework here, with an example from my documents',
+    'Cold call me: ask a tough discussion question, then critique my answer',
+    'What should I remember for the exam? Give me a one-page cheat sheet',
   ];
 
   const searchScope = scopeLabel(selectedDocIds, documents.map((d) => d.id), documentsLoaded);
@@ -787,7 +787,7 @@ export default function Home() {
             <div
               {...getRootProps()}
               className={`border border-dashed rounded-xl p-5 bg-white text-center cursor-pointer transition-colors
-                ${isDragActive ? 'border-columbia-500 bg-columbia-50' : 'border-slate-300 hover:border-columbia-400 hover:bg-slate-50'}
+                ${isDragActive ? 'border-pink-400 bg-pink-50' : 'border-pink-200 hover:border-pink-400 hover:bg-pink-50'}
                 ${uploadsOff ? 'opacity-50 cursor-not-allowed' : ''}`}
             >
               <input {...getInputProps()} />
@@ -946,7 +946,7 @@ export default function Home() {
           <div className="flex-1 overflow-y-auto p-4 sm:p-6">
             {messages.length === 0 ? (
               <div className="max-w-2xl mx-auto text-center py-12 sm:py-24">
-                <Sparkles className="w-6 h-6 mx-auto mb-5 text-columbia-600" />
+                <Sparkles className="w-7 h-7 mx-auto mb-5 text-pink-400" />
                 <h2 className="text-3xl font-semibold tracking-tight text-slate-900 mb-3">
                   What are you studying today?
                 </h2>
@@ -959,7 +959,7 @@ export default function Home() {
                     <button
                       key={i}
                       onClick={() => setInput(q)}
-                      className="p-4 text-left text-sm text-slate-600 border border-slate-200 rounded-xl hover:border-slate-300 hover:bg-slate-50 transition-colors"
+                      className="p-4 text-left text-sm text-slate-600 border border-slate-200 rounded-xl hover:border-pink-300 hover:bg-pink-50 transition-colors"
                     >
                       {q}
                     </button>
@@ -976,7 +976,7 @@ export default function Home() {
                     <div
                       className={`max-w-[90%] sm:max-w-[85%] ${
                         msg.role === 'user'
-                          ? 'bg-slate-100 rounded-2xl px-4 py-3'
+                          ? 'bg-pink-50 rounded-2xl px-4 py-3'
                           : 'w-full leading-relaxed'
                       }`}
                     >
@@ -998,7 +998,7 @@ export default function Home() {
                             ) : (
                               <ChevronRight className="w-4 h-4 text-columbia-500" />
                             )}
-                            <span className="w-1 h-4 bg-columbia-500 rounded"></span>
+                            <span className="w-1 h-4 bg-pink-400 rounded"></span>
                             Sources Used ({msg.sources.length})
                           </button>
                           {msg.weakMatches && (
@@ -1071,7 +1071,7 @@ export default function Home() {
                         ? 'No documents ticked: tick one in the sidebar to search it...'
                         : `Ask about ${searchScope}...`
                 }
-                className="flex-1 px-5 py-3.5 border border-slate-200 rounded-full shadow-sm focus:outline-none focus:ring-2 focus:ring-columbia-300 focus:border-transparent transition-shadow"
+                className="flex-1 px-5 py-3.5 border border-slate-200 rounded-full shadow-sm focus:outline-none focus:ring-2 focus:ring-pink-300 focus:border-transparent transition-shadow"
                 disabled={isLoading}
               />
               <button

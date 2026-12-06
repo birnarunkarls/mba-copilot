@@ -82,7 +82,7 @@ export default function QuizModal({ documentIds, chatModel, scope, onClose }: Qu
             <p className="py-8 text-center text-sm text-slate-500">Writing your questions…</p>
           )}
           {checked && questions && (
-            <p className="rounded-xl bg-columbia-50 px-4 py-3 text-center font-semibold text-columbia-800">
+            <p className="rounded-xl bg-pink-50 px-4 py-3 text-center font-semibold text-pink-800">
               You got {score} of {questions.length} right
             </p>
           )}
